@@ -1,4 +1,4 @@
-def get_btc():
+import time, threading, requests, os, randomdef get_btc():
     for url in [
         "https://api.binance.us/api/v3/ticker/price?symbol=BTCUSDT",
         "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd",
