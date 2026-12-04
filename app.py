@@ -1,29 +1,21 @@
-import time, threading, requests, os, random
-from flask import Flask, jsonify
-from datetime import datetime
-
-app = Flask(__name__)
-
-saldo = 10000.0
-lucro_total = 0.0
-total_trades = 0
-ganhos = 0
-perdas = 0
-posicoes = []
-historico = []
-memoria_ia = []
-perdas_seguidas = 0
-ganhos_seguidos = 0
-ultima_perda_tipo = None
-ultimo_preco_perda = 0
-cooldown_ate = 0
-
 def get_btc():
-    try:
-        r = requests.get("https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT", timeout=5)
-        return float(r.json()["price"])
-    except:
-        return 46000.0
+    for url in [
+        "https://api.binance.us/api/v3/ticker/price?symbol=BTCUSDT",
+        "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd",
+        "https://api.bybit.com/v5/market/tickers?category=spot&symbol=BTCUSDT",
+    ]:
+        try:
+            r = requests.get(url, timeout=5)
+            d = r.json()
+            if "price" in d:
+                return float(d["price"])
+            if "bitcoin" in d:
+                return float(d["bitcoin"]["usd"])
+            if "result" in d:
+                return float(d["result"]["list"][0]["lastPrice"])
+        except:
+            continue
+    return 46000.0 + random.uniform(-100, 100)
 
 def decidir(preco):
     global perdas_seguidas, cooldown_ate
